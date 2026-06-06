@@ -1,0 +1,20 @@
+[
+  {
+    "id": "7226d60e-9e63-40ee-a4e1-ea922bbddde7",
+    "name": "Test User",
+    "email": "autotest1@example.com",
+    "password_hash": "$2b$10$gqAP.oc4pkOOnVsMMj8qN.S4sobw1756n5DBb/eOTSY3SCjvj1zDu",
+    "role": "customer",
+    "profile_image": "",
+    "created_at": "2026-06-01T15:01:26.829Z"
+  },
+  {
+    "id": "575b4d14-4f76-44df-8c56-8b5aee2c4f3c",
+    "name": "Test Artisan",
+    "email": "test@artisanbazaar.com",
+    "password_hash": "$2b$10$PhfjfoGfbOOq35HYaYLeA.MRNaN2ftGTgU5TW7jpXgDrwSm.IzbDG",
+    "role": "artisan",
+    "profile_image": "",
+    "created_at": "2026-06-01T15:10:00.000Z"
+  }
+]
