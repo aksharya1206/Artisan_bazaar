@@ -5,6 +5,12 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require("./routes/productRoutes");
 const volunteerRequestRoutes = require("./routes/volunteerRequestRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
+const userRoutes = require("./routes/userRoutes");
+const wishlistRoutes = require("./routes/wishlistRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");
+const cartRoutes = require("./routes/cartRoutes");
 
 const app = express();
 app.use(cors());
@@ -35,6 +41,12 @@ mongoose
 app.use('/api/auth', authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/requests", volunteerRequestRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/cart", cartRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, mongoose_readyState: mongoose.connection.readyState });

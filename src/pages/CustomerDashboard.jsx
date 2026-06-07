@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getAuth } from "../lib/authClient";
 import {
@@ -20,31 +20,47 @@ import {
 } from "../data/customerProducts.js";
 
 export default function CustomerDashboard() {
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [priceRange, setPriceRange] = useState(3200);
-  const [selectedSort, setSelectedSort] = useState(sortOptions[0].value);
-  const { user } = getAuth();
+const { user } = getAuth();
+const [products, setProducts] = useState([]);
+const [selectedCategory, setSelectedCategory] = useState("All");
+const [searchTerm, setSearchTerm] = useState("");
+const [priceRange, setPriceRange] = useState(3200);
+const [selectedSort, setSelectedSort] = useState(sortOptions[0].value);
+
+  useEffect(() => {
+  fetch("http://localhost:4000/api/products")
+    .then((res) => res.json())
+    .then((data) => {
+      setProducts(data);
+      console.log("Products:", data);
+    })
+    .catch((err) => console.error(err));
+}, []);
+
+
   const roleLabel = user?.role ? `${user.role.charAt(0).toUpperCase()}${user.role.slice(1)}` : "Customer";
 
   const filteredProducts = useMemo(() => {
-    return [...customerProducts]
+    return [...products]
       .filter((product) => selectedCategory === "All" || product.category === selectedCategory)
+      .filter((product) => product.price <= priceRange)
       .filter((product) => {
         const term = searchTerm.toLowerCase();
         return (
-          product.name.toLowerCase().includes(term) ||
+          product.title.toLowerCase().includes(term) ||
           product.artisan.toLowerCase().includes(term) ||
           product.tradition.toLowerCase().includes(term)
         );
       })
-      .filter((product) => product.price <= priceRange)
-      .sort((a, b) => {
-        if (selectedSort === "price-asc") return a.price - b.price;
-        if (selectedSort === "price-desc") return b.price - a.price;
-        if (selectedSort === "newest") return b.price - a.price;
-        return 0;
-      });
+     .filter((product) => {
+  const term = searchTerm.toLowerCase();
+
+  return (
+    product.title?.toLowerCase().includes(term) ||
+    product.description?.toLowerCase().includes(term) ||
+    product.category?.toLowerCase().includes(term)
+  );
+})
   }, [selectedCategory, searchTerm, priceRange, selectedSort]);
 
   return (
@@ -210,8 +226,8 @@ export default function CustomerDashboard() {
               </div>
               <div className="grid gap-5 md:grid-cols-3">
                 {featuredProducts.map((product) => (
-                  <div key={product.id} className="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm shadow-slate-200/40 transition hover:-translate-y-1 hover:shadow-lg">
-                    <Link to={`/customer-dashboard/product/${product.id}`} className="block">
+                  <div key={product._id} className="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm shadow-slate-200/40 transition hover:-translate-y-1 hover:shadow-lg">
+                    <Link to={`/customer-dashboard/product /${product._id}`}> className="block"
                       <div className="relative overflow-hidden">
                         <img src={product.image} alt={product.name} className="h-56 w-full object-cover transition duration-500 group-hover:scale-105" />
                         {!imageMatchesCategory(product) ? (
@@ -225,8 +241,8 @@ export default function CustomerDashboard() {
                       </div>
                     </Link>
                     <div className="space-y-3 p-5">
-                      <Link to={`/customer-dashboard/product/${product.id}`} className="block">
-                        <h3 className="text-xl font-semibold text-slate-950">{product.name}</h3>
+                      <Link to={`/customer-dashboard/product/${product._id}`}>
+                        <h3 className="text-xl font-semibold text-slate-950">{product.title}</h3>
                         <p className="mt-2 text-sm text-slate-600">by {product.artisan}</p>
                       </Link>
                       <div className="flex items-center justify-between gap-3">
@@ -261,18 +277,25 @@ export default function CustomerDashboard() {
 
             <section className="grid gap-5 xl:grid-cols-3">
               {aiRecommended.map((product) => (
-                <div key={product.id} className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/40">
+                <div key={product._id} className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/40">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-xs uppercase tracking-[0.3em] text-emerald-700/90">AI Recommended</p>
-                      <h3 className="mt-2 text-lg font-semibold text-slate-950">{product.name}</h3>
+                      <h3 className="mt-2 text-lg font-semibold text-slate-950">{product.title}</h3>
                     </div>
                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
                       <Sparkles size={18} />
                     </span>
                   </div>
                   <div className="relative mt-5">
-                    <img src={product.image} alt={product.name} className="h-44 w-full rounded-[1.5rem] object-cover" />
+                    <img
+  src={
+    product.image ||
+    "https://via.placeholder.com/300x300?text=Artisan+Product"
+  }
+  alt={product.title}
+  className="h-64 w-full object-cover transition duration-500 group-hover:scale-105"
+/>
                     {!imageMatchesCategory(product) ? (
                       <div className="absolute left-3 top-3 rounded-md bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
                         This image may not match the selected craft category.
@@ -283,9 +306,11 @@ export default function CustomerDashboard() {
                   <div className="mt-5 flex items-center justify-between gap-3">
                     <p className="text-sm font-semibold text-slate-950">₹{product.price.toLocaleString()}</p>
                     <Link
-                      to={`/customer-dashboard/product/${product.id}`}
+  to={`/customer-dashboard/product/${product._id}`}
+  className="block"
+>
                       className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600"
-                    >
+                  
                       Shop
                     </Link>
                   </div>
@@ -306,10 +331,10 @@ export default function CustomerDashboard() {
 
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {filteredProducts.map((product) => (
-                  <div key={product.id} className="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm shadow-slate-200/40 transition hover:-translate-y-1 hover:shadow-lg">
+                  <div key={product._id} className="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm shadow-slate-200/40 transition hover:-translate-y-1 hover:shadow-lg">
                     <div className="relative overflow-hidden">
-                      <Link to={`/customer-dashboard/product/${product.id}`}>
-                        <img src={product.image} alt={product.name} className="h-64 w-full object-cover transition duration-500 group-hover:scale-105" />
+                      <Link to={`/customer-dashboard/product/${product._id}`} className="block">
+                        <img src={product.image} alt={product.title} className="h-64 w-full object-cover transition duration-500 group-hover:scale-105" />
                       </Link>
                       <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-emerald-700 shadow-sm">
                         {product.category}
@@ -319,10 +344,15 @@ export default function CustomerDashboard() {
                       </button>
                     </div>
                     <div className="space-y-3 p-5">
-                      <Link to={`/customer-dashboard/product/${product.id}`} className="block">
-                        <h3 className="text-xl font-semibold text-slate-950">{product.name}</h3>
-                        <p className="mt-1 text-sm text-slate-600">by {product.artisan}</p>
-                      </Link>
+                     <Link to={`/customer-dashboard/product/${product._id}`} className="block">
+  <h3 className="text-xl font-semibold text-slate-950">
+    {product.title}
+  </h3>
+
+  <p className="mt-1 text-sm text-slate-600">
+    {product.category}
+  </p>
+</Link>
                       <div className="flex items-center justify-between gap-3">
                         <p className="text-lg font-semibold text-slate-950">₹{product.price.toLocaleString()}</p>
                         <button className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600">
